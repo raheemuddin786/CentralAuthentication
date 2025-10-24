@@ -1,0 +1,164 @@
+ CRITICAL/MANDATORY APIs (Must Have - Phase 1)
+1. POST /auth/register/customer
+Purpose: Create new customer accounts
+Why Critical: Users can't use your platform without accounts
+2. POST /auth/register/organizer
+Purpose: Create new organizer accounts
+Why Critical: Organizers can't create tournaments without accounts
+3. POST /auth/login
+Purpose: Authenticate users and issue JWT tokens
+Why Critical: Without login, registered users can't access the platform
+4. POST /auth/verify
+Purpose: Validate JWT tokens (used by Customer/Organizer services)
+Why Critical: Other services need this to authorize requests
+5. POST /auth/refresh
+Purpose: Issue new access tokens using refresh tokens
+Why Critical: Prevents users from being logged out when tokens expire
+
+🟡 IMPORTANT APIs (Should Have - Phase 2)
+6. POST /auth/logout
+Purpose: Invalidate user tokens and end session
+Why Important: Security best practice, prevents token misuse
+7. POST /auth/change-password
+Purpose: Allow logged-in users to change their password
+Why Important: Users need ability to update credentials
+8. POST /auth/forgot-password
+Purpose: Send password reset email/SMS
+Why Important: Users forget passwords frequently
+9. POST /auth/reset-password
+Purpose: Reset password using reset token from email
+Why Important: Completes the password recovery flow
+10. GET /auth/me
+Purpose: Get current user's basic info from token
+Why Important: Apps need to know who the current user is
+
+🟢 BENEFICIAL APIs (Nice to Have - Phase 3)
+11. POST /auth/verify-email
+Purpose: Send email verification link
+Why Beneficial: Ensures valid email addresses, reduces fraud
+12. GET /auth/verify-email/:token
+Purpose: Confirm email verification
+Why Beneficial: Completes email verification flow
+13. GET /auth/sessions
+Purpose: List user's active sessions
+Why Beneficial: Users can see where they're logged in
+14. DELETE /auth/sessions/:sessionId
+Purpose: Revoke specific session
+Why Beneficial: Security - users can logout from specific devices
+15. DELETE /auth/sessions
+Purpose: Logout from all devices
+Why Beneficial: Security - useful if account is compromised
+
+🔵 ADVANCED APIs (Enhancement - Phase 4)
+16. POST /auth/2fa/enable
+Purpose: Enable two-factor authentication
+Why Advanced: Enhanced security for high-value users
+17. POST /auth/2fa/verify
+Purpose: Verify 2FA codes during login
+Why Advanced: Part of 2FA flow
+18. POST /auth/2fa/disable
+Purpose: Disable two-factor authentication
+Why Advanced: Users need ability to turn off 2FA
+19. PUT /auth/profile
+Purpose: Update basic auth profile (email, identifier)
+Why Advanced: Profile management within auth service
+20. POST /auth/deactivate
+Purpose: Temporarily disable account
+Why Advanced: User-initiated account suspension
+
+🟣 ADMIN/OPERATIONAL APIs (Management - Phase 5)
+21. GET /auth/admin/users
+Purpose: List/search users (admin only)
+Why Admin: Platform administration needs
+22. POST /auth/admin/suspend/:userId
+Purpose: Admin suspend user account
+Why Admin: Moderation and compliance
+23. POST /auth/admin/activate/:userId
+Purpose: Admin activate suspended account
+Why Admin: Account management
+24. DELETE /auth/admin/user/:userId
+Purpose: Admin delete user account
+Why Admin: GDPR compliance, account removal
+25. POST /auth/admin/force-logout/:userId
+Purpose: Admin force user logout from all sessions
+Why Admin: Security incidents, moderation
+
+🔧 SYSTEM/HEALTH APIs (Monitoring - Phase 6)
+26. GET /auth/health
+Purpose: Service health check
+Why System: Load balancer health checks, monitoring
+27. GET /auth/metrics
+Purpose: Authentication metrics and stats
+Why System: Analytics, monitoring dashboards
+28. GET /auth/status
+Purpose: Service status and version info
+Why System: Deployment verification
+
+Implementation Priority for Your Billiards Platform:
+MVP (Minimum Viable Product) - 5 APIs:
+
+POST /auth/register/customer
+POST /auth/register/organizer
+POST /auth/login
+POST /auth/verify
+POST /auth/refresh
+
+Result: Users can register, login, and stay logged in
+Beta Release - +5 APIs:
+
+POST /auth/logout
+POST /auth/forgot-password
+POST /auth/reset-password
+POST /auth/change-password
+GET /auth/me
+
+Result: Complete basic authentication experience
+Production Release - +5 APIs:
+
+POST /auth/verify-email
+GET /auth/verify-email/:token
+GET /auth/sessions
+DELETE /auth/sessions/:sessionId
+GET /auth/health
+
+Result: Production-ready with security and monitoring
+Enterprise Features - Remaining APIs:
+
+Two-factor authentication
+Admin management
+Advanced session management
+Detailed analytics
+
+
+Dependencies Between APIs:
+Core Flow:
+register → login → verify (tokens) → refresh (tokens)
+Password Management:
+forgot-password → reset-password
+change-password (requires login)
+Session Management:
+login (creates session) → sessions (view) → logout (destroys)
+Email Verification:
+verify-email (send) → verify-email/:token (confirm)
+
+Security Considerations:
+Rate Limiting Required:
+
+Login attempts
+Password reset requests
+Registration attempts
+Token refresh requests
+
+Input Validation Required:
+
+All registration data
+Password complexity
+Email format validation
+Token format validation
+
+Audit Logging Required:
+
+All login attempts
+Password changes
+Admin actions
+Token generation/validation

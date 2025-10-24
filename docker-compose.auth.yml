@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # Central Auth Service
+  billiards-auth:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=production
+      - PORT=3005
+      - AUTH_DB_HOST=auth-postgres
+      - AUTH_DB_PORT=5432
+      - AUTH_DB_NAME=billiards_auth
+      - AUTH_DB_USER=postgres
+      - AUTH_DB_PASSWORD=auth_password_123
+      - JWT_SECRET=your-super-secret-jwt-key-for-auth-service
+    depends_on:
+      - auth-postgres
+    networks:
+      - auth-network
+    restart: unless-stopped
+
+  # Auth Service Database
+  auth-postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=billiards_auth
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=auth_password_123
+    ports:
+      - "5434:5432"  # Different port to avoid conflicts
+    volumes:
+      - auth_postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - auth-network
+    restart: unless-stopped
+
+volumes:
+  auth_postgres_data:
+
+networks:
+  auth-network:
+    driver: bridge

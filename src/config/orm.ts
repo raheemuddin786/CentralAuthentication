@@ -1,0 +1,42 @@
+import { DataSource } from 'typeorm';
+import { User } from '../entities/auth/User.entity';
+import { UserSession } from '../entities/auth/UserSession.entity';
+import { LoginAttempt } from '../entities/auth/LoginAttempt.entity';
+import { secrets } from './secrets';
+
+// Central Auth Service Database Configuration
+export const AppDataSource = new DataSource({
+  type: 'postgres',
+  host: process.env.AUTH_DB_HOST || process.env.DB_HOST || 'localhost',
+  port: parseInt(process.env.AUTH_DB_PORT || process.env.DB_PORT || '5432'),
+  database: process.env.AUTH_DB_NAME || 'billiards_auth',
+  username: process.env.AUTH_DB_USER || process.env.DB_USER || 'postgres',
+  password: process.env.AUTH_DB_PASSWORD || process.env.DB_PASSWORD || 'password123',
+  entities: [
+    User,
+    UserSession,
+    LoginAttempt
+  ],
+  synchronize: false, // Set to false in production
+  logging: process.env.NODE_ENV === 'development',
+  migrations: ['src/migrations/*.ts'],
+  subscribers: ['src/subscribers/*.ts'],
+});
+
+// Initialize the data source
+export const initializeDatabase = async () => {
+  try {
+    if (!AppDataSource.isInitialized) {
+      await AppDataSource.initialize();
+      console.log('✅ Database connection established');
+    } else {
+      console.log('✅ Database already initialized');
+    }
+  } catch (error) {
+    console.error('❌ Database connection failed:', error);
+    // Don't throw error, let server continue without database
+    console.log('⚠️  Continuing without database connection...');
+    return false;
+  }
+  return true;
+};
