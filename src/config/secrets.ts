@@ -25,28 +25,28 @@ export interface SecretConfig {
   // Redis secrets
   REDIS_URL?: string;
 
-  // Application secrets
-  NODE_ENV: string;
-  PORT: string;
+  // Application secrets (optional with defaults)
+  NODE_ENV?: string;
+  PORT?: string;
 }
 
 // Load secrets from Doppler or environment variables
 const loadSecrets = (): SecretConfig => {
   // In production, Doppler injects secrets as environment variables
   // In development, we use .env file
-  
+
   const requiredSecrets = [
-    'DATABASE_URL', 'JWT_SECRET', 'NODE_ENV', 'PORT'
+    'DATABASE_URL', 'JWT_SECRET'
   ];
-  
+
   const optionalSecrets = [
-    'AUTH_DB_HOST', 'AUTH_DB_PORT', 'AUTH_DB_NAME', 'AUTH_DB_USER', 'AUTH_DB_PASSWORD', 'REDIS_URL'
+    'AUTH_DB_HOST', 'AUTH_DB_PORT', 'AUTH_DB_NAME', 'AUTH_DB_USER', 'AUTH_DB_PASSWORD', 'REDIS_URL', 'NODE_ENV', 'PORT'
   ];
-  
+
   const missingSecrets: string[] = [];
-  
+
   const secrets: Partial<SecretConfig> = {};
-  
+
   // Check required secrets
   for (const secret of requiredSecrets) {
     const value = process.env[secret];
@@ -56,7 +56,7 @@ const loadSecrets = (): SecretConfig => {
       secrets[secret as keyof SecretConfig] = value;
     }
   }
-  
+
   // Load optional secrets (with defaults)
   for (const secret of optionalSecrets) {
     const value = process.env[secret];
@@ -64,7 +64,7 @@ const loadSecrets = (): SecretConfig => {
       secrets[secret as keyof SecretConfig] = value;
     }
   }
-  
+
   // Set defaults for optional secrets
   if (!secrets.AUTH_DB_HOST) secrets.AUTH_DB_HOST = 'localhost';
   if (!secrets.AUTH_DB_PORT) secrets.AUTH_DB_PORT = '5432';
@@ -72,11 +72,13 @@ const loadSecrets = (): SecretConfig => {
   if (!secrets.AUTH_DB_USER) secrets.AUTH_DB_USER = 'postgres';
   if (!secrets.AUTH_DB_PASSWORD) secrets.AUTH_DB_PASSWORD = 'password123';
   if (!secrets.REDIS_URL) secrets.REDIS_URL = 'redis://localhost:6379';
-  
+  if (!secrets.NODE_ENV) secrets.NODE_ENV = 'development';
+  if (!secrets.PORT) secrets.PORT = '3000';
+
   if (missingSecrets.length > 0) {
     throw new Error(`Missing required secrets: ${missingSecrets.join(', ')}`);
   }
-  
+
   return secrets as SecretConfig;
 };
 
