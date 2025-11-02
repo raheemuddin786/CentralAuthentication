@@ -2,23 +2,23 @@
 import { Pool } from 'pg';
 import fs from 'fs';
 import path from 'path';
+import { getDatabaseConfig } from '../src/utils/database';
 
 async function runMigration() {
   // Wait for database to be ready
   console.log('⏳ Waiting for database connection...');
   await new Promise(resolve => setTimeout(resolve, 5000));
 
-  // Build connection string from individual environment variables
-  const dbConfig = {
-    host: process.env.AUTH_DB_HOST || 'localhost',
-    port: parseInt(process.env.AUTH_DB_PORT || '5432'),
-    database: process.env.AUTH_DB_NAME || 'billiards_auth',
-    user: process.env.AUTH_DB_USER || 'postgres',
-    password: process.env.AUTH_DB_PASSWORD || 'auth_password_123',
-  };
+  // Get database configuration from DATABASE_URL or individual variables
+  const dbConfig = getDatabaseConfig();
 
   const pool = new Pool({
-    ...dbConfig,
+    host: dbConfig.host,
+    port: dbConfig.port,
+    database: dbConfig.database,
+    user: dbConfig.username,
+    password: dbConfig.password,
+    ssl: dbConfig.ssl,
     max: 1,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 2000,
@@ -30,7 +30,7 @@ async function runMigration() {
       host: dbConfig.host,
       port: dbConfig.port,
       database: dbConfig.database,
-      user: dbConfig.user
+      user: dbConfig.username
     });
     
     // Test connection first

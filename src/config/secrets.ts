@@ -11,20 +11,20 @@ if (process.env.NODE_ENV !== 'production') {
 
 // Secret configuration interface
 export interface SecretConfig {
-  // Database secrets
-  AUTH_DB_HOST: string;
-  AUTH_DB_PORT: string;
-  AUTH_DB_NAME: string;
-  AUTH_DB_USER: string;
-  AUTH_DB_PASSWORD: string;
+  // Database secrets (optional when DATABASE_URL is provided)
+  AUTH_DB_HOST?: string;
+  AUTH_DB_PORT?: string;
+  AUTH_DB_NAME?: string;
+  AUTH_DB_USER?: string;
+  AUTH_DB_PASSWORD?: string;
   DATABASE_URL: string;
-  
+
   // JWT secrets
   JWT_SECRET: string;
-  
+
   // Redis secrets
-  REDIS_URL: string;
-  
+  REDIS_URL?: string;
+
   // Application secrets
   NODE_ENV: string;
   PORT: string;

@@ -12,12 +12,10 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3005
-      - AUTH_DB_HOST=auth-postgres-dev
-      - AUTH_DB_PORT=5432
-      - AUTH_DB_NAME=billiards_auth
-      - AUTH_DB_USER=postgres
-      - AUTH_DB_PASSWORD=auth_password_123
+      # - DATABASE_URL=postgresql://todoapp_user:8sMYpiaaEgQqoT6G8RQyPtRJcj1FpluN@dpg-d437fiidbo4c73a8m5cg-a.singapore-postgres.render.com/todo_app_z9wr
       - DATABASE_URL=postgresql://postgres:auth_password_123@auth-postgres-dev:5432/billiards_auth
+      # SSL Configuration - set to 'false' for local/Docker databases
+      - DB_SSL_ENABLED=false
       - JWT_SECRET=dev-jwt-secret-key-not-for-production
       - REDIS_URL=redis://localhost:6379
     depends_on:
@@ -25,8 +23,6 @@ services:
     networks:
       - auth-network
     volumes:
-    #   - .:/app
-    #   - /app/node_modules
       - ./database:/app/database
       - ./src:/app/src
     restart: unless-stopped

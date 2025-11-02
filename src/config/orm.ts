@@ -5,15 +5,19 @@ import { LoginAttempt } from '../entities/auth/LoginAttempt.entity';
 import { Tournament } from '../entities/Tournament.entity';
 import { Round } from '../entities/Round.entity';
 import { secrets } from './secrets';
+import { getDatabaseConfig } from '../utils/database';
 
 // Central Auth Service Database Configuration
+const dbConfig = getDatabaseConfig();
+
 export const AppDataSource = new DataSource({
   type: 'postgres',
-  host: process.env.AUTH_DB_HOST || process.env.AUTH_DB_HOST || 'localhost',
-  port: parseInt(process.env.AUTH_DB_PORT || process.env.AUTH_DB_PORT || '5432'),
-  database: process.env.AUTH_DB_NAME || 'billiards',
-  username: process.env.AUTH_DB_USER || process.env.AUTH_DB_USER || 'postgres',
-  password: process.env.AUTH_DB_PASSWORD || process.env.AUTH_DB_PASSWORD || 'auth_password_123',
+  host: dbConfig.host,
+  port: dbConfig.port,
+  database: dbConfig.database,
+  username: dbConfig.username,
+  password: dbConfig.password,
+  ssl: dbConfig.ssl,
   entities: [
     User,
     UserSession,
