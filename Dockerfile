@@ -21,7 +21,7 @@ RUN npm run build
 
 # Remove dev dependencies after build
 RUN npm prune --production
-
+RUN npm i --save-dev @types/pg
 # Expose port
 EXPOSE 3000
 
