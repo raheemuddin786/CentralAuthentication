@@ -1,12 +1,94 @@
+# Dependencies
 node_modules
-npm-debug.log
+npm-debug.log*
+
+# Build output
 dist
+
+# Source control
 .git
 .gitignore
-README.md
-.env
-.nyc_output
+.gitattributes
+
+# Environment files
+.env*
+example.env
+
+# Docker files
+docker-compose*.yml
+docker-compose*.yaml
+Dockerfile*
+.dockerignore
+
+# Development tools and configs
+.eslintrc*
+.prettierrc*
+.prettierignore
+.editorconfig
+nodemon.json
+.nvmrc
+
+# Testing
 coverage
 .nyc_output
 .coverage
+*.test.js
+*.test.ts
+__tests__
 tests
+
+# Documentation
+README.md
+*.md
+AUTH_SERVICE_SETUP.md
+POSTMAN_SETUP_GUIDE.md
+POSTMAN_TESTING_GUIDE.md
+POSTMAN_TOKEN_EXTRACTION_GUIDE.md
+IMPLEMENTATION_SUMMARY.md
+railway-doppler.md
+
+# Deployment and infrastructure
+helm/
+k8s/
+deploy/
+scripts/deploy-k8s.sh
+ecosystem.config.js
+railway.json
+render*.yaml
+doppler.yaml
+.doppler.yaml
+
+# Logs
+logs
+*.log
+
+# Runtime artifacts
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Postman collections
+*.postman_collection.json
+*.postman_environment.json
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.bak
+
+# Yarn
+.yarn/
+yarn.lock
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
