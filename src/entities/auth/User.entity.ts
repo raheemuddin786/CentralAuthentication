@@ -17,7 +17,7 @@ export class User {
   userType: 'customer' | 'organizer';
 
   @Column({ name: 'identifier_type' })
-  identifierType: 'email' | 'org_id';
+  identifierType: 'email' | 'phone' | 'org_id';
 
   @Column({ name: 'is_active', default: true })
   isActive: boolean;

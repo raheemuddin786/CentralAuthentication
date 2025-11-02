@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/v1/auth.routes';
+import organizerRoutes from './routes/v1/organizers.routes';
+import publicRoutes from './routes/v1/public.routes';
 import { secrets, logSecretStatus } from './config/secrets';
 import { initializeDatabase } from './config/orm';
 
@@ -69,6 +71,14 @@ app.get('/test', (req, res) => {
 console.log('🔗 Registering auth routes...');
 app.use('/api/v1/auth', authRoutes);
 console.log('✅ Auth routes registered successfully');
+
+console.log('🔗 Registering organizer routes...');
+app.use('/api/v1/organizers', organizerRoutes);
+console.log('✅ Organizer routes registered successfully');
+
+console.log('🔗 Registering public routes...');
+app.use('/api/v1/public', publicRoutes);
+console.log('✅ Public routes registered successfully');
 
 // Initialize database connection (non-blocking)
 const startServer = async () => {

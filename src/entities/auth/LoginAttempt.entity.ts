@@ -9,7 +9,7 @@ export class LoginAttempt {
   identifier: string;
 
   @Column({ name: 'identifier_type' })
-  identifierType: 'email' | 'org_id';
+  identifierType: 'email' | 'phone' | 'org_id';
 
   @Column({ name: 'ip_address' })
   ipAddress: string;

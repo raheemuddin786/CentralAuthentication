@@ -13,9 +13,10 @@ services:
       - PORT=3005
       - AUTH_DB_HOST=auth-postgres-dev
       - AUTH_DB_PORT=5432
-      - AUTH_DB_NAME=billiards_auth
+      - AUTH_DB_NAME=billiards
       - AUTH_DB_USER=postgres
       - AUTH_DB_PASSWORD=auth_password_123
+      - DATABASE_URL=postgresql://postgres:auth_password_123@auth-postgres-dev:5432/billiards
       - JWT_SECRET=dev-jwt-secret-key-not-for-production
     depends_on:
       - auth-postgres-dev
@@ -30,14 +31,13 @@ services:
   auth-postgres-dev:
     image: postgres:15-alpine
     environment:
-      - POSTGRES_DB=billiards_auth
+      - POSTGRES_DB=billiards
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=auth_password_123
     ports:
-      - "5434:5432"
+      - "5432:5432"
     volumes:
       - auth_postgres_dev_data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - auth-network
     restart: unless-stopped

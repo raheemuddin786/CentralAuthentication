@@ -22,15 +22,22 @@ export class LoginAttemptRepository implements ILoginAttemptRepository {
     }
   }
 
-  async getRecentFailedAttempts(identifier: string, minutes: number): Promise<number> {
+  async getRecentFailedAttempts(identifier: string, minutes: number, identifierType?: 'email' | 'phone' | 'org_id'): Promise<number> {
     try {
       const cutoffTime = new Date(Date.now() - minutes * 60 * 1000);
+      const whereClause: any = {
+        identifier: identifier,
+        success: false,
+        attemptedAt: MoreThan(cutoffTime)
+      };
+      
+      // If identifierType is provided, filter by it as well
+      if (identifierType) {
+        whereClause.identifierType = identifierType;
+      }
+      
       return await this.repository.count({
-        where: {
-          identifier: identifier,
-          success: false,
-          attemptedAt: MoreThan(cutoffTime)
-        }
+        where: whereClause
       });
     } catch (error) {
       throw new Error(`Failed to get recent failed attempts: ${error instanceof Error ? error.message : 'Unknown error'}`);

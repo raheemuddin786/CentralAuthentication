@@ -155,7 +155,7 @@ export class AuthController {
 
   async forgotPassword(req: Request, res: Response): Promise<void> {
     try {
-      const { identifier, identifierType = 'email' }: { identifier: string; identifierType?: 'email' | 'org_id' } = req.body;
+      const { identifier, identifierType = 'email' }: { identifier: string; identifierType?: 'email' | 'phone' | 'org_id' } = req.body;
 
       if (!identifier) {
         res.status(400).json({
@@ -470,43 +470,56 @@ export class AuthController {
   // New methods for central auth service
   async register(req: Request, res: Response): Promise<void> {
     try {
-      const { identifier, password, userType }: { identifier: string; password: string; userType: 'customer' | 'organizer' } = req.body;
+      const {
+        identifier,
+        identifierType,
+        password,
+        confirmPassword,
+        firstName,
+        lastName,
+        email,
+        phone,
+        dateOfBirth
+      } = req.body;
 
-      // Validation
-      if (!identifier || !password || !userType) {
+      // Validate required fields
+      if (!identifier || !identifierType || !password || !confirmPassword || !firstName || !lastName) {
         res.status(400).json({
           success: false,
-          message: 'Identifier, password, and userType are required'
+          message: 'identifier, identifierType, password, confirmPassword, firstName, and lastName are required'
         });
         return;
       }
 
-      // Validate userType
-      if (!['customer', 'organizer'].includes(userType)) {
+      // Validate identifierType
+      if (!['email', 'phone', 'org_id'].includes(identifierType)) {
         res.status(400).json({
           success: false,
-          message: 'userType must be either "customer" or "organizer"'
+          message: 'identifierType must be "email", "phone", or "org_id"'
         });
         return;
       }
 
-      let identifierType: 'email' | 'org_id';
-      let validationMessage: string;
-
-      // Determine identifier type and validate based on userType
-      if (userType === 'customer') {
-        identifierType = 'email';
+      // Validate identifier format
+      if (identifierType === 'email') {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(identifier)) {
           res.status(400).json({
             success: false,
-            message: 'Please provide a valid email address for customer registration'
+            message: 'Invalid email format for identifier'
           });
           return;
         }
-        validationMessage = 'Customer registered successfully';
-      } else {
-        identifierType = 'org_id';
+      } else if (identifierType === 'phone') {
+        const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+        if (!phoneRegex.test(identifier)) {
+          res.status(400).json({
+            success: false,
+            message: 'Invalid phone format. Use international format (e.g., +1234567890)'
+          });
+          return;
+        }
+      } else if (identifierType === 'org_id') {
         const orgIdRegex = /^[A-Z0-9]{3,20}$/;
         if (!orgIdRegex.test(identifier)) {
           res.status(400).json({
@@ -515,14 +528,44 @@ export class AuthController {
           });
           return;
         }
-        validationMessage = 'Organizer registered successfully';
+      }
+
+      // Validate password match
+      if (password !== confirmPassword) {
+        res.status(400).json({
+          success: false,
+          message: 'Password and confirmPassword do not match'
+        });
+        return;
+      }
+
+      // Validate password strength
+      if (password.length < 8) {
+        res.status(400).json({
+          success: false,
+          message: 'Password must be at least 8 characters long'
+        });
+        return;
+      }
+
+      // Determine userType based on identifierType
+      let userType: 'customer' | 'organizer';
+      if (identifierType === 'org_id') {
+        userType = 'organizer';
+      } else {
+        userType = 'customer';
       }
 
       const registerData: RegisterUserDto = {
         identifier,
+        identifierType: identifierType as 'email' | 'phone' | 'org_id',
         password,
-        userType,
-        identifierType
+        confirmPassword,
+        firstName,
+        lastName,
+        email,
+        phone,
+        dateOfBirth
       };
 
       const result = await this.authService.registerUser(registerData);
@@ -530,7 +573,7 @@ export class AuthController {
       if (result.success) {
         res.status(201).json({
           success: true,
-          message: validationMessage,
+          message: `${userType === 'customer' ? 'Customer' : 'Organizer'} registered successfully`,
           data: {
             accessToken: result.accessToken,
             user: result.user
@@ -760,49 +803,7 @@ export class AuthController {
   }
 
   async registerUser(req: Request, res: Response): Promise<void> {
-    try {
-      const registerData: RegisterUserDto = req.body;
-
-      // Validation
-      if (!registerData.identifier || !registerData.password || !registerData.userType || !registerData.identifierType) {
-        res.status(400).json({
-          success: false,
-          message: 'All fields are required: identifier, password, userType, identifierType'
-        });
-        return;
-      }
-
-      const result = await this.authService.registerUser(registerData);
-
-      if (result.success) {
-        res.status(201).json({
-          success: true,
-          message: 'User registered successfully',
-          data: {
-            accessToken: result.accessToken,
-            user: result.user
-          }
-        });
-      } else {
-        res.status(409).json({
-          success: false,
-          message: result.error || 'User registration failed'
-        });
-      }
-    } catch (error) {
-      console.error('Register user error:', error);
-      if (error instanceof Error && error.message.includes('No metadata')) {
-        res.status(503).json({
-          success: false,
-          message: 'Database connection not available. Please start the database.',
-          error: 'DATABASE_CONNECTION_FAILED'
-        });
-      } else {
-        res.status(400).json({
-          success: false,
-          message: error instanceof Error ? error.message : 'Unknown error'
-        });
-      }
-    }
+    // Delegate to the main register method - both endpoints use the same logic
+    return this.register(req, res);
   }
 }

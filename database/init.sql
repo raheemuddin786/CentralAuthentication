@@ -32,6 +32,81 @@ CREATE TABLE IF NOT EXISTS users (
     UNIQUE(identifier, identifier_type)
 );
 
+
+-- Organizer profiles (extends users table for organizers only)
+CREATE TABLE IF NOT EXISTS organizer_profiles (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    organization_name VARCHAR(255) NOT NULL,
+    contact_person_name VARCHAR(200) NOT NULL,
+    phone VARCHAR(20),
+    email VARCHAR(255),
+    city VARCHAR(100),
+    state VARCHAR(100),
+    country VARCHAR(100) DEFAULT 'India',
+    total_tournaments_organized INTEGER DEFAULT 0,
+    rating DECIMAL(3,2) DEFAULT 0.00, -- organizer rating based on reviews
+    is_premium BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT FALSE,
+    -- === NEW: Social login auto-fill (optional but recommended) ===
+    profile_picture_url VARCHAR(500),      -- From Google/Microsoft/Apple
+    verified_domain VARCHAR(255),          -- e.g. 'eventsco.com' (from hd/tid)
+    business_tax_id VARCHAR(100),          -- GSTIN, VAT, etc.
+    linkedin_url VARCHAR(500),             -- From Microsoft Graph
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id)
+);
+
+
+-- INDEXES (SAFE TO RE-RUN)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tournaments_tournament_id ON tournaments (tournament_id);
+CREATE INDEX IF NOT EXISTS idx_tournaments_organizer_id ON tournaments (organizer_id);
+CREATE INDEX IF NOT EXISTS idx_tournaments_venue_id ON tournaments (venue_id);
+CREATE INDEX IF NOT EXISTS idx_tournaments_status ON tournaments (status);
+CREATE INDEX IF NOT EXISTS idx_tournaments_is_live ON tournaments (is_live) WHERE is_live = TRUE;
+CREATE INDEX IF NOT EXISTS idx_tournaments_date ON tournaments (tournament_date);
+
+
+-- Tournaments
+CREATE TABLE IF NOT EXISTS tournaments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tournament_name VARCHAR(255) NOT NULL,
+    tournament_id VARCHAR(50) UNIQUE NOT NULL, -- tour_001, tour_002
+    organizer_id UUID NOT NULL REFERENCES organizer_profiles(id),
+    venue_id UUID REFERENCES venues(id),
+    game_type VARCHAR(50) NOT NULL, -- 9-ball, 8-ball, snooker
+    tournament_date DATE NOT NULL,
+    tournament_time TIME NOT NULL,
+    registration_deadline TIMESTAMP,
+    max_players INTEGER DEFAULT 50,
+    entry_fee DECIMAL(10,2) DEFAULT 0.00,
+    prize_pool DECIMAL(10,2),
+    status VARCHAR(20) DEFAULT 'scheduled', -- scheduled, registration_open, running, completed, cancelled
+    current_round INTEGER DEFAULT 1,
+    total_rounds INTEGER,
+    description TEXT,
+    rules TEXT,
+    is_public BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    -- LIVE EVENT COLUMNS
+    is_live BOOLEAN DEFAULT FALSE,
+    live_started_at TIMESTAMP WITH TIME ZONE,
+    live_ended_at TIMESTAMP WITH TIME ZONE,
+    current_match_id UUID REFERENCES matches(id) ON DELETE SET NULL,
+    status_comment TEXT,
+    
+    -- TOURNAMENT LIFECYCLE
+    started_at TIMESTAMP WITH TIME ZONE,
+    ended_at TIMESTAMP WITH TIME ZONE,
+    
+    -- REGISTRATION TRACKING
+    registered_count INTEGER DEFAULT 0
+);
+
+
+
 -- User sessions table for JWT refresh tokens
 CREATE TABLE IF NOT EXISTS user_sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

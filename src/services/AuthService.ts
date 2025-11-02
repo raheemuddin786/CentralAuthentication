@@ -11,6 +11,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
 import { secrets } from '../config/secrets';
+import { AppDataSource } from '../config/orm';
 
 interface ClientInfo {
   ip: string;
@@ -227,7 +228,7 @@ export class AuthService {
     }
   }
 
-  async forgotPassword(identifier: string, identifierType: 'email' | 'org_id' = 'email'): Promise<{ resetToken: string }> {
+  async forgotPassword(identifier: string, identifierType: 'email' | 'phone' | 'org_id' = 'email'): Promise<{ resetToken: string }> {
     try {
       this.checkDatabaseAvailability();
       
@@ -473,7 +474,7 @@ export class AuthService {
     if (this.loginAttemptRepository) {
       await this.loginAttemptRepository.logLoginAttempt({
         identifier: identifier,
-        identifierType: identifierType as 'email' | 'org_id',
+        identifierType: identifierType as 'email' | 'phone' | 'org_id',
         ipAddress: clientInfo.ip,
         userAgent: clientInfo.userAgent,
         success: false,
@@ -486,7 +487,7 @@ export class AuthService {
     if (this.loginAttemptRepository) {
       await this.loginAttemptRepository.logLoginAttempt({
         identifier: identifier,
-        identifierType: identifierType as 'email' | 'org_id',
+        identifierType: identifierType as 'email' | 'phone' | 'org_id',
         ipAddress: clientInfo.ip,
         userAgent: clientInfo.userAgent,
         success: true
@@ -504,7 +505,7 @@ export class AuthService {
   }
 
   // New methods for central auth service
-  async loginUser(loginData: { identifier: string; password: string; identifierType: 'email' | 'org_id' }, clientInfo: ClientInfo) {
+  async loginUser(loginData: { identifier: string; password: string; identifierType: 'email' | 'phone' | 'org_id' }, clientInfo: ClientInfo) {
     try {
       this.checkDatabaseAvailability();
 
@@ -516,20 +517,25 @@ export class AuthService {
       }
 
       // Validate identifier type
-      if (!['email', 'org_id'].includes(identifierType)) {
-        throw new Error('Invalid identifier type. Must be "email" or "org_id"');
+      if (!['email', 'phone', 'org_id'].includes(identifierType)) {
+        throw new Error('Invalid identifier type. Must be "email", "phone", or "org_id"');
       }
 
-      // Validate email format if identifier type is email
+      // Validate identifier format
       if (identifierType === 'email') {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(identifier)) {
           throw new Error('Invalid email format');
         }
+      } else if (identifierType === 'phone') {
+        const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+        if (!phoneRegex.test(identifier)) {
+          throw new Error('Invalid phone format. Use international format (e.g., +1234567890)');
+        }
       }
 
       // Check brute force protection
-      const recentFailedAttempts = await this.loginAttemptRepository!.getRecentFailedAttempts(identifier, 15);
+      const recentFailedAttempts = await this.loginAttemptRepository!.getRecentFailedAttempts(identifier, 15, identifierType);
       if (recentFailedAttempts >= 5) {
         await this.logFailedAttempt(identifier, identifierType, clientInfo, 'rate_limited');
         throw new Error('Too many failed attempts. Please try again in 15 minutes.');
@@ -633,45 +639,27 @@ export class AuthService {
     try {
       this.checkDatabaseAvailability();
 
-      const { identifier, password, userType, identifierType } = registerData;
+      const {
+        identifier,
+        identifierType,
+        password,
+        firstName,
+        lastName,
+        email,
+        phone,
+        dateOfBirth
+      } = registerData;
 
-      // Validate input
-      if (!identifier || !password || !userType || !identifierType) {
-        throw new Error('All fields are required: identifier, password, userType, identifierType');
-      }
-
-      // Validate user type
-      if (!['customer', 'organizer'].includes(userType)) {
-        throw new Error('Invalid user type. Must be "customer" or "organizer"');
-      }
-
-      // Validate identifier type
-      if (!['email', 'org_id'].includes(identifierType)) {
-        throw new Error('Invalid identifier type. Must be "email" or "org_id"');
-      }
-
-      // Validate email format if identifier type is email
-      if (identifierType === 'email') {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(identifier)) {
-          throw new Error('Invalid email format');
-        }
-      }
-
-      // Validate password strength
-      if (password.length < 8) {
-        throw new Error('Password must be at least 8 characters long');
-      }
+      // Determine userType based on identifierType
+      const userType: 'customer' | 'organizer' = identifierType === 'org_id' ? 'organizer' : 'customer';
 
       // Check if user already exists
       const userExists = await this.authRepository!.checkUserExists(identifier, identifierType);
       
       if (userExists) {
-        // Get existing user ID
-        const existingUser = await this.authRepository!.findUserByIdentifier(identifier, identifierType);
         return {
           success: false,
-          error: 'User already exists'
+          error: 'User with this identifier already exists'
         };
       }
 
@@ -687,6 +675,46 @@ export class AuthService {
         isActive: true,
         isVerified: false
       });
+
+      // Create profile based on user type
+      try {
+        if (userType === 'customer') {
+          // Determine final email and phone values
+          const finalEmail = email || (identifierType === 'email' ? identifier : null);
+          const finalPhone = phone || (identifierType === 'phone' ? identifier : null);
+          const dateOfBirthDate = dateOfBirth ? new Date(dateOfBirth) : null;
+
+          // Create customer profile
+          await AppDataSource.query(
+            `INSERT INTO customer_profiles (user_id, first_name, last_name, email, phone, date_of_birth, skill_level, rating, city, state, country)
+             VALUES ($1, $2, $3, $4, $5, $6, 'beginner', 1000, '', '', '')
+             ON CONFLICT (user_id) DO UPDATE SET
+               first_name = EXCLUDED.first_name,
+               last_name = EXCLUDED.last_name,
+               email = COALESCE(EXCLUDED.email, customer_profiles.email),
+               phone = COALESCE(EXCLUDED.phone, customer_profiles.phone),
+               date_of_birth = COALESCE(EXCLUDED.date_of_birth, customer_profiles.date_of_birth)`,
+            [newUser.id, firstName, lastName, finalEmail, finalPhone, dateOfBirthDate]
+          );
+        } else {
+          // Create organizer profile
+          const finalEmail = email || (identifierType === 'email' ? identifier : null);
+          const finalPhone = phone || (identifierType === 'phone' ? identifier : null);
+
+          await AppDataSource.query(
+            `INSERT INTO organizer_profiles (user_id, org_id, organization_name, contact_person_name, phone, email, city, state, country, is_premium)
+             VALUES ($1, $2, $3, $4, $5, $6, '', '', '', false)
+             ON CONFLICT (user_id) DO UPDATE SET
+               contact_person_name = EXCLUDED.contact_person_name,
+               phone = COALESCE(EXCLUDED.phone, organizer_profiles.phone),
+               email = COALESCE(EXCLUDED.email, organizer_profiles.email)`,
+            [newUser.id, identifier, `${firstName} ${lastName}`, `${firstName} ${lastName}`, finalPhone, finalEmail]
+          );
+        }
+      } catch (profileError) {
+        console.error('Profile creation error (non-critical):', profileError);
+        // Continue even if profile creation fails - user is still created
+      }
 
       // Generate access token
       const accessToken = this.generateAccessToken(newUser, '');

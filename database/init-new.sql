@@ -11,30 +11,28 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 -- Users table with security features (updated to match TypeORM entities)
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    email VARCHAR(255) UNIQUE NOT NULL,
-    phone VARCHAR(20) UNIQUE,
+    identifier VARCHAR(255) NOT NULL, -- email for customers, org_id for organizations
     password_hash VARCHAR(255) NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL,
-    date_of_birth DATE,
-    email_verified BOOLEAN DEFAULT FALSE,
-    phone_verified BOOLEAN DEFAULT FALSE,
+    user_type VARCHAR(20) NOT NULL CHECK (user_type IN ('customer', 'organizer')),
+    identifier_type VARCHAR(20) NOT NULL CHECK (identifier_type IN ('email', 'org_id')),
     is_active BOOLEAN DEFAULT TRUE,
-    is_premium BOOLEAN DEFAULT FALSE,
-    account_type VARCHAR(20) DEFAULT 'player', -- player, admin
-    last_login TIMESTAMP,
-    last_ip INET,
+    is_verified BOOLEAN DEFAULT FALSE,
+    last_login_at TIMESTAMP,
+    last_login_ip INET,
     login_attempts INTEGER DEFAULT 0,
     locked_until TIMESTAMP,
     password_reset_token VARCHAR(255),
     password_reset_expires TIMESTAMP,
-    email_verification_token VARCHAR(255),
-    email_verification_expires TIMESTAMP,
-    phone_verification_code VARCHAR(6),
+    verification_token VARCHAR(255),
+    verification_expires TIMESTAMP,
     password_changed_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- Ensure unique combination of identifier and identifier_type
+    UNIQUE(identifier, identifier_type)
 );
+
 
 -- User sessions table
 CREATE TABLE IF NOT EXISTS user_sessions (

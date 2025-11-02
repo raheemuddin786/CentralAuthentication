@@ -22,7 +22,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   // Updated methods for new schema
-  async findUserByIdentifier(identifier: string, identifierType: 'email' | 'org_id'): Promise<User | null> {
+  async findUserByIdentifier(identifier: string, identifierType: 'email' | 'phone' | 'org_id'): Promise<User | null> {
     try {
       return await this.ensureRepository().findOne({
         where: { 
@@ -36,7 +36,7 @@ export class AuthRepository implements IAuthRepository {
     }
   }
 
-  async checkUserExists(identifier: string, identifierType: 'email' | 'org_id'): Promise<boolean> {
+  async checkUserExists(identifier: string, identifierType: 'email' | 'phone' | 'org_id'): Promise<boolean> {
     try {
       const count = await this.ensureRepository().count({ 
         where: { 
@@ -239,7 +239,7 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async checkPhoneExists(phone: string): Promise<boolean> {
-    return this.checkUserExists(phone, 'org_id');
+    return this.checkUserExists(phone, 'phone');
   }
 
   // Legacy methods that are no longer used but kept for compatibility
