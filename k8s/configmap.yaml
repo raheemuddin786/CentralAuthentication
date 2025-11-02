@@ -6,8 +6,8 @@ metadata:
 data:
   NODE_ENV: "production"
   PORT: "3001"
-  DB_HOST: "postgres-service"
-  DB_PORT: "5432"
-  DB_NAME: "billiards_platform"
-  DB_USER: "billiards_user"
+  AUTH_DB_HOST: "postgres-service"
+  AUTH_DB_PORT: "5432"
+  AUTH_DB_NAME: "billiards_platform"
+  AUTH_DB_USER: "billiards_user"
   REDIS_URL: "redis://redis-service:6379"

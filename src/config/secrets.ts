@@ -12,11 +12,11 @@ if (process.env.NODE_ENV !== 'production') {
 // Secret configuration interface
 export interface SecretConfig {
   // Database secrets
-  DB_HOST: string;
-  DB_PORT: string;
-  DB_NAME: string;
-  DB_USER: string;
-  DB_PASSWORD: string;
+  AUTH_DB_HOST: string;
+  AUTH_DB_PORT: string;
+  AUTH_DB_NAME: string;
+  AUTH_DB_USER: string;
+  AUTH_DB_PASSWORD: string;
   DATABASE_URL: string;
   
   // JWT secrets
@@ -40,7 +40,7 @@ const loadSecrets = (): SecretConfig => {
   ];
   
   const optionalSecrets = [
-    'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD', 'REDIS_URL'
+    'AUTH_DB_HOST', 'AUTH_DB_PORT', 'AUTH_DB_NAME', 'AUTH_DB_USER', 'AUTH_DB_PASSWORD', 'REDIS_URL'
   ];
   
   const missingSecrets: string[] = [];
@@ -66,11 +66,11 @@ const loadSecrets = (): SecretConfig => {
   }
   
   // Set defaults for optional secrets
-  if (!secrets.DB_HOST) secrets.DB_HOST = 'localhost';
-  if (!secrets.DB_PORT) secrets.DB_PORT = '5432';
-  if (!secrets.DB_NAME) secrets.DB_NAME = 'billiards';
-  if (!secrets.DB_USER) secrets.DB_USER = 'postgres';
-  if (!secrets.DB_PASSWORD) secrets.DB_PASSWORD = 'password123';
+  if (!secrets.AUTH_DB_HOST) secrets.AUTH_DB_HOST = 'localhost';
+  if (!secrets.AUTH_DB_PORT) secrets.AUTH_DB_PORT = '5432';
+  if (!secrets.AUTH_DB_NAME) secrets.AUTH_DB_NAME = 'billiards';
+  if (!secrets.AUTH_DB_USER) secrets.AUTH_DB_USER = 'postgres';
+  if (!secrets.AUTH_DB_PASSWORD) secrets.AUTH_DB_PASSWORD = 'password123';
   if (!secrets.REDIS_URL) secrets.REDIS_URL = 'redis://localhost:6379';
   
   if (missingSecrets.length > 0) {
@@ -100,14 +100,14 @@ export const logSecretStatus = (): void => {
     const loadedSecrets = loadSecrets();
     console.log('🔐 Secret Management Status:');
     console.log(`   Environment: ${loadedSecrets.NODE_ENV || 'development'}`);
-    console.log(`   Database: ${loadedSecrets.DB_HOST}:${loadedSecrets.DB_PORT}/${loadedSecrets.DB_NAME}`);
+    console.log(`   Database: ${loadedSecrets.AUTH_DB_HOST}:${loadedSecrets.AUTH_DB_PORT}/${loadedSecrets.AUTH_DB_NAME}`);
     console.log(`   Redis: ${loadedSecrets.REDIS_URL ? 'Configured' : 'Not configured'}`);
     console.log(`   JWT Secret: ${loadedSecrets.JWT_SECRET ? 'Configured' : 'Missing'}`);
     console.log(`   Port: ${loadedSecrets.PORT || '3001'}`);
   } catch (error) {
     console.log('🔐 Secret Management Status:');
     console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log(`   Database: ${process.env.AUTH_DB_HOST || process.env.DB_HOST || 'undefined'}:${process.env.AUTH_DB_PORT || process.env.DB_PORT || 'undefined'}/${process.env.AUTH_DB_NAME || process.env.DB_NAME || 'undefined'}`);
+    console.log(`   Database: ${process.env.AUTH_DB_HOST || process.env.AUTH_DB_HOST || 'undefined'}:${process.env.AUTH_DB_PORT || process.env.AUTH_DB_PORT || 'undefined'}/${process.env.AUTH_DB_NAME || process.env.AUTH_DB_NAME || 'undefined'}`);
     console.log(`   Redis: ${process.env.REDIS_URL ? 'Configured' : 'Not configured'}`);
     console.log(`   JWT Secret: ${process.env.JWT_SECRET ? 'Configured' : 'Missing'}`);
     console.log(`   Port: ${process.env.PORT || '3001'}`);

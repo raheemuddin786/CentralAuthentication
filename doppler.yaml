@@ -8,23 +8,23 @@ config: dev  # dev, staging, prod
 # Secret management
 secrets:
   # Database secrets
-  - name: DB_HOST
+  - name: AUTH_DB_HOST
     value: localhost
     description: "Database host"
   
-  - name: DB_PORT
+  - name: AUTH_DB_PORT
     value: "5432"
     description: "Database port"
   
-  - name: DB_NAME
+  - name: AUTH_DB_NAME
     value: billiards_platform
     description: "Database name"
   
-  - name: DB_USER
+  - name: AUTH_DB_USER
     value: postgres
     description: "Database username"
   
-  - name: DB_PASSWORD
+  - name: AUTH_DB_PASSWORD
     value: password123
     description: "Database password"
     type: password

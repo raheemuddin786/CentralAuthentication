@@ -31,36 +31,36 @@ spec:
             configMapKeyRef:
               name: billiards-config
               key: PORT
-        - name: DB_HOST
+        - name: AUTH_DB_HOST
           valueFrom:
             configMapKeyRef:
               name: billiards-config
-              key: DB_HOST
-        - name: DB_PORT
+              key: AUTH_DB_HOST
+        - name: AUTH_DB_PORT
           valueFrom:
             configMapKeyRef:
               name: billiards-config
-              key: DB_PORT
-        - name: DB_NAME
+              key: AUTH_DB_PORT
+        - name: AUTH_DB_NAME
           valueFrom:
             configMapKeyRef:
               name: billiards-config
-              key: DB_NAME
-        - name: DB_USER
+              key: AUTH_DB_NAME
+        - name: AUTH_DB_USER
           valueFrom:
             configMapKeyRef:
               name: billiards-config
-              key: DB_USER
+              key: AUTH_DB_USER
         - name: REDIS_URL
           valueFrom:
             configMapKeyRef:
               name: billiards-config
               key: REDIS_URL
-        - name: DB_PASSWORD
+        - name: AUTH_DB_PASSWORD
           valueFrom:
             secretKeyRef:
               name: billiards-secrets
-              key: DB_PASSWORD
+              key: AUTH_DB_PASSWORD
         - name: JWT_SECRET
           valueFrom:
             secretKeyRef:

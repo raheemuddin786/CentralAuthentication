@@ -47,11 +47,11 @@ sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE billiards_platform TO
 cat > .env << EOF
 NODE_ENV=production
 PORT=3001
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=billiards_platform
-DB_USER=billiards_user
-DB_PASSWORD=your_secure_password
+AUTH_DB_HOST=localhost
+AUTH_DB_PORT=5432
+AUTH_DB_NAME=billiards_platform
+AUTH_DB_USER=billiards_user
+AUTH_DB_PASSWORD=your_secure_password
 DATABASE_URL=postgresql://billiards_user:your_secure_password@localhost:5432/billiards_platform
 JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
 REDIS_URL=redis://localhost:6379

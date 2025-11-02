@@ -9,11 +9,11 @@ import { secrets } from './secrets';
 // Central Auth Service Database Configuration
 export const AppDataSource = new DataSource({
   type: 'postgres',
-  host: process.env.AUTH_DB_HOST || process.env.DB_HOST || 'localhost',
-  port: parseInt(process.env.AUTH_DB_PORT || process.env.DB_PORT || '5432'),
+  host: process.env.AUTH_DB_HOST || process.env.AUTH_DB_HOST || 'localhost',
+  port: parseInt(process.env.AUTH_DB_PORT || process.env.AUTH_DB_PORT || '5432'),
   database: process.env.AUTH_DB_NAME || 'billiards',
-  username: process.env.AUTH_DB_USER || process.env.DB_USER || 'postgres',
-  password: process.env.AUTH_DB_PASSWORD || process.env.DB_PASSWORD || 'auth_password_123',
+  username: process.env.AUTH_DB_USER || process.env.AUTH_DB_USER || 'postgres',
+  password: process.env.AUTH_DB_PASSWORD || process.env.AUTH_DB_PASSWORD || 'auth_password_123',
   entities: [
     User,
     UserSession,

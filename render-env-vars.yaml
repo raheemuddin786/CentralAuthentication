@@ -16,23 +16,23 @@ services:
           property: connectionString
       - key: JWT_SECRET
         value: ${JWT_SECRET}
-      - key: DB_HOST
+      - key: AUTH_DB_HOST
         fromDatabase:
           name: billiards-db
           property: host
-      - key: DB_PORT
+      - key: AUTH_DB_PORT
         fromDatabase:
           name: billiards-db
           property: port
-      - key: DB_NAME
+      - key: AUTH_DB_NAME
         fromDatabase:
           name: billiards-db
           property: database
-      - key: DB_USER
+      - key: AUTH_DB_USER
         fromDatabase:
           name: billiards-db
           property: user
-      - key: DB_PASSWORD
+      - key: AUTH_DB_PASSWORD
         fromDatabase:
           name: billiards-db
           property: password

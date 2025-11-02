@@ -79,11 +79,11 @@ Required for production deployment:
 ```
 NODE_ENV=production
 PORT=3001
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=billiards_platform
-DB_USER=postgres
-DB_PASSWORD=your_password
+AUTH_DB_HOST=localhost
+AUTH_DB_PORT=5432
+AUTH_DB_NAME=billiards_platform
+AUTH_DB_USER=postgres
+AUTH_DB_PASSWORD=your_password
 JWT_SECRET=your_jwt_secret
 DATABASE_URL=postgresql://user:pass@host:5432/db
 REDIS_URL=redis://localhost:6379

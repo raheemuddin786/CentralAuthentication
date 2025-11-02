@@ -41,11 +41,11 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=billiards_platform
-      - DB_USER=billiards_user
-      - DB_PASSWORD=your_secure_password
+      - AUTH_DB_HOST=postgres
+      - AUTH_DB_PORT=5432
+      - AUTH_DB_NAME=billiards_platform
+      - AUTH_DB_USER=billiards_user
+      - AUTH_DB_PASSWORD=your_secure_password
       - JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
       - DATABASE_URL=postgresql://billiards_user:your_secure_password@postgres:5432/billiards_platform
       - REDIS_URL=redis://redis:6379

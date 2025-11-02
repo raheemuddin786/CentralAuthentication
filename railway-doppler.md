@@ -28,11 +28,11 @@ doppler setup --project billiards-backend --config dev
 doppler secrets set JWT_SECRET "your-production-jwt-secret-here"
 
 # Add database secrets
-doppler secrets set DB_HOST "your-db-host"
-doppler secrets set DB_PORT "5432"
-doppler secrets set DB_NAME "billiards_platform"
-doppler secrets set DB_USER "your-db-user"
-doppler secrets set DB_PASSWORD "your-db-password"
+doppler secrets set AUTH_DB_HOST "your-db-host"
+doppler secrets set AUTH_DB_PORT "5432"
+doppler secrets set AUTH_DB_NAME "billiards_platform"
+doppler secrets set AUTH_DB_USER "your-db-user"
+doppler secrets set AUTH_DB_PASSWORD "your-db-password"
 doppler secrets set DATABASE_URL "postgresql://user:pass@host:5432/db"
 
 # Add Redis secrets
@@ -76,11 +76,11 @@ Instead of manually setting each variable, Railway will automatically pull from 
 ```bash
 # Railway will automatically inject these from Doppler:
 JWT_SECRET=your-production-secret
-DB_HOST=your-production-db-host
-DB_PORT=5432
-DB_NAME=billiards_platform
-DB_USER=your-production-user
-DB_PASSWORD=your-production-password
+AUTH_DB_HOST=your-production-db-host
+AUTH_DB_PORT=5432
+AUTH_DB_NAME=billiards_platform
+AUTH_DB_USER=your-production-user
+AUTH_DB_PASSWORD=your-production-password
 DATABASE_URL=postgresql://user:pass@host:5432/db
 REDIS_URL=redis://your-production-redis:6379
 NODE_ENV=production

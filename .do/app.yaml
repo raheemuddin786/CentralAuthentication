@@ -19,15 +19,15 @@ services:
     value: ${db.DATABASE_URL}
   - key: JWT_SECRET
     value: ${JWT_SECRET}
-  - key: DB_HOST
+  - key: AUTH_DB_HOST
     value: ${db.HOST}
-  - key: DB_PORT
+  - key: AUTH_DB_PORT
     value: ${db.PORT}
-  - key: DB_NAME
+  - key: AUTH_DB_NAME
     value: ${db.DATABASE}
-  - key: DB_USER
+  - key: AUTH_DB_USER
     value: ${db.USER}
-  - key: DB_PASSWORD
+  - key: AUTH_DB_PASSWORD
     value: ${db.PASSWORD}
   - key: REDIS_URL
     value: ${redis.REDIS_URL}

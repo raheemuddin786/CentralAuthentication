@@ -10,13 +10,13 @@ services:
       - "3005:3005"
     environment:
       - NODE_ENV=development
-      - PORT=3005
-      - AUTH_DB_HOST=auth-postgres-dev
-      - AUTH_DB_PORT=5432
-      - AUTH_DB_NAME=billiards
-      - AUTH_DB_USER=postgres
-      - AUTH_DB_PASSWORD=auth_password_123
-      - DATABASE_URL=postgresql://postgres:auth_password_123@auth-postgres-dev:5432/billiards
+      # - PORT=3005
+      # - AUTH_DB_HOST=localhost
+      # - AUTH_DB_PORT=5432
+      # - AUTH_DB_NAME=billiards
+      # - AUTH_DB_USER=postgres
+      # - AUTH_DB_PASSWORD=auth_password_123
+      # - DATABASE_URL=postgresql://postgres:auth_password_123@auth-postgres-dev:5432/billiards
       - JWT_SECRET=dev-jwt-secret-key-not-for-production
     depends_on:
       - auth-postgres-dev
