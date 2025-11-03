@@ -42,6 +42,16 @@ services:
       - auth-network
     restart: unless-stopped
 
+  adminer:
+    image: adminer:latest
+    ports:
+      - "5050:8080"
+    depends_on:
+      - auth-postgres-dev
+    networks:
+      - auth-network
+    restart: unless-stopped
+
 volumes:
   auth_postgres_dev_data:
 

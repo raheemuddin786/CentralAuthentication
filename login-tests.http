@@ -1,0 +1,22 @@
+# Billiards Central Authentication API - Login Tests
+# Base URL: http://localhost:3005/api/v1/auth
+# Run these tests after starting the server and database
+
+@baseUrl = http://localhost:3005/api/v1/auth
+
+### Health Check
+GET http://localhost:3005/health
+
+###
+
+### Admin Login (using /login endpoint)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "identifier": "ORG0022",
+  "password": "OrgPass123!",
+  "identifierType": "org_id"
+}
+
+###

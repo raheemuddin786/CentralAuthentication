@@ -110,26 +110,32 @@ ON CONFLICT (identifier, identifier_type) DO NOTHING;
 -----------------------------------------------------------------
 -- user_sessions
 CREATE TABLE IF NOT EXISTS user_sessions (
-    id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    session_token VARCHAR(100) NOT NULL,
-    created_at    TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    expires_at    TIMESTAMP WITH TIME ZONE NOT NULL,
-    ip_address    INET,
-    user_agent    TEXT
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id             UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    refresh_token_hash  VARCHAR(255) NOT NULL,
+    device_info         JSONB,
+    ip_address          INET,
+    user_agent          TEXT,
+    is_active           BOOLEAN DEFAULT TRUE,
+    expires_at          TIMESTAMP WITH TIME ZONE NOT NULL,
+    last_used_at        TIMESTAMP WITH TIME ZONE,
+    created_at          TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at          TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions (user_id);
 
 -- login_attempts
 CREATE TABLE IF NOT EXISTS login_attempts (
-    id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id        UUID REFERENCES users(id) ON DELETE SET NULL,
-    attempt_time   TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    ip_address     INET,
-    success        BOOLEAN NOT NULL,
-    failure_reason VARCHAR(100)
+    id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    identifier        VARCHAR(100) NOT NULL,
+    identifier_type   VARCHAR(20) CHECK (identifier_type IN ('email','phone','org_id')),
+    ip_address        INET,
+    user_agent        TEXT,
+    success           BOOLEAN NOT NULL,
+    failure_reason    VARCHAR(100),
+    attempted_at      TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX IF NOT EXISTS idx_login_attempts_user_id ON login_attempts (user_id);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_identifier ON login_attempts (identifier, identifier_type);
 
 -- user_preferences
 CREATE TABLE IF NOT EXISTS user_preferences (
